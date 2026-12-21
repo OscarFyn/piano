@@ -317,7 +317,7 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
 <div class="app">
 
 <aside>
-  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v10</b></span></div>
+  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v11</b></span></div>
   <nav id="nav">
     <button data-v="jour" aria-current="true"><span class="n">01</span>Travailler</button>
     <button data-v="atelier"><span class="n">02</span>Atelier</button>
@@ -1042,18 +1042,48 @@ Bus.on('pedal',on=>{ Input.pedal=on; Mon.pedal=on; const el=$('ped'); el.hidden=
    9 · Le programme
    ==================================================================== */
 const EX=[
-{id:'1a',u:1,t:'Trouver les Do',g:"Le Do est la blanche juste à gauche d'un groupe de 2 noires.",kind:'locate',pcs:[0],count:8,bpm:60,
+{id:'1a',u:1,t:'Trouver les Do',g:"Le Do est la blanche juste à gauche d'un groupe de 2 noires.",kind:'locate',pcs:[0],count:10,bpm:60,cible:2000,
  how:`<ul class="clean"><li>Ne compte pas depuis le bord du clavier. Cherche <b>le motif</b> : deux noires collées, le Do est la blanche immédiatement à leur gauche.</li>
  <li>Joue avec le <b>3e doigt</b> (majeur) de la main droite, bras relâché.</li>
- <li>Dès la 4e réponse, essaie <b>sans regarder</b> : les groupes de noires se sentent sous les doigts.</li></ul>`},
-{id:'1b',u:1,t:'Do, Ré, Mi',g:"Les 3 blanches du groupe de 2 noires.",kind:'locate',pcs:[0,2,4],count:12,bpm:60,
+ <li>Change d'octave à chaque réponse. Un Do en vaut un autre.</li></ul>`},
+{id:'1b',u:1,t:'Le groupe de 2 noires : Do, Ré, Mi',g:"Les 3 blanches qui entourent le groupe de 2.",kind:'locate',pcs:[0,2,4],count:12,bpm:60,cible:1800,
  how:`<ul class="clean"><li><b>Do</b> à gauche des 2 noires, <b>Ré</b> entre les deux, <b>Mi</b> à droite.</li>
- <li>Ré est la seule note parfaitement symétrique du clavier : c'est un repère tactile gratuit.</li>
- <li>Objectif : moins de 2 secondes par note, sans réciter l'alphabet.</li></ul>`},
-{id:'1c',u:1,t:'Les 7 notes, au chrono',g:"Fa à gauche du groupe de 3 noires, Si à droite.",kind:'locate',pcs:[0,2,4,5,7,9,11],count:14,bpm:60,
- how:`<ul class="clean"><li>Groupe de <b>2</b> noires → Do Ré Mi. Groupe de <b>3</b> noires → Fa Sol La Si.</li>
- <li><b>Fa</b> est collé à gauche des 3 noires, <b>Si</b> collé à droite. Sol et La sont au milieu.</li>
- <li>Si tu comptes mentalement, tu plafonneras à 3 s. Vise la reconnaissance directe du motif.</li></ul>`},
+ <li>Ré est la seule note parfaitement symétrique du clavier : repère tactile gratuit.</li>
+ <li>Trois notes, un seul motif. C'est le motif qu'on mémorise, pas les notes.</li></ul>`},
+{id:'1c',u:1,t:'Le groupe de 3 noires : Fa, Sol, La, Si',g:"Les 4 blanches du groupe de 3.",kind:'locate',pcs:[5,7,9,11],count:12,bpm:60,cible:1800,
+ how:`<ul class="clean"><li><b>Fa</b> est collé à gauche des 3 noires, <b>Si</b> collé à droite.</li>
+ <li><b>Sol</b> et <b>La</b> sont les deux du milieu, dans cet ordre.</li>
+ <li>Fa et Si sont les deux seules blanches voisines d'une seule noire : elles se trouvent au toucher.</li></ul>`},
+{id:'1d',u:1,t:'Les 7 blanches, n’importe où',g:"Les deux motifs mélangés, sur tout le clavier.",kind:'locate',pcs:[0,2,4,5,7,9,11],count:16,bpm:60,cible:1500,
+ how:`<ul class="clean"><li>Un seul réflexe : <b>2 noires → Do Ré Mi</b>, <b>3 noires → Fa Sol La Si</b>.</li>
+ <li>Si tu récites l'alphabet dans ta tête, tu plafonneras à 3 s. Vise le motif.</li>
+ <li>Réponds dans une octave différente à chaque fois, loin du centre.</li></ul>`},
+{id:'1e',u:1,t:'Dans le grave',g:"Mêmes notes, en bas du clavier — là où on ne va jamais.",kind:'locate',pcs:[0,2,4,5,7,9,11],count:12,bpm:60,cible:1800,
+ zone:[21,47],zoneT:'dans le grave',
+ how:`<ul class="clean"><li>Seules les <b>trois premières octaves</b> comptent ici, de la toute première touche au Si juste sous le Do2.</li>
+ <li>Le motif des noires est identique. Seule l'habitude manque.</li>
+ <li>Main gauche, 2e ou 3e doigt. C'est elle qui vivra là en permanence.</li></ul>`},
+{id:'1f',u:1,t:'Dans l’aigu',g:"Mêmes notes, en haut du clavier.",kind:'locate',pcs:[0,2,4,5,7,9,11],count:12,bpm:60,cible:1800,
+ zone:[84,108],zoneT:'dans l’aigu',
+ how:`<ul class="clean"><li>À partir du <b>Do6</b>, deux octaves au-dessus du do central, jusqu'à la dernière touche.</li>
+ <li>Le dernier groupe est tronqué : le clavier finit sur un <b>Do</b> isolé. Ne te laisse pas piéger.</li>
+ <li>Main droite, bras qui se déplace — le poignet ne se tord pas.</li></ul>`},
+{id:'1g',u:1,t:'L’octave exacte',g:"Plus seulement le nom : la touche précise.",kind:'exact',count:12,bpm:60,cible:2500,
+ how:`<ul class="clean"><li>Le chiffre est le <b>numéro d'octave</b> : Do4 est le do central, Do5 celui juste au-dessus.</li>
+ <li>Une octave commence au <b>Do</b> et finit au Si : Si3 est la blanche juste à gauche de Do4.</li>
+ <li>Pars du do central, puis compte les Do. C'est plus rapide que de compter les touches.</li></ul>`},
+{id:'1h',u:1,t:'Les cinq noires',g:"Do♯, Ré♯, Fa♯, Sol♯, La♯ — le reste des 12.",kind:'locate',pcs:[1,3,6,8,10],count:12,bpm:60,cible:1800,
+ how:`<ul class="clean"><li>Une noire se nomme par sa voisine de gauche + dièse : à droite de Fa, <b>Fa♯</b>.</li>
+ <li>Groupe de 2 → Do♯ Ré♯. Groupe de 3 → Fa♯ Sol♯ La♯. Rien d'autre à retenir.</li>
+ <li>Joue sur le <b>bout</b> de la noire, pas au fond : la main reste où elle est.</li></ul>`},
+{id:'1i',u:1,t:'Reconnaître à l’œil',g:"J'allume une touche, tu la nommes en la rejouant ailleurs.",kind:'echo',count:12,bpm:60,cible:2500,
+ how:`<ul class="clean"><li>Une touche s'allume sur le clavier affiché. Identifie-la, puis joue <b>la même note dans une autre octave</b>.</li>
+ <li>C'est l'exercice inverse des précédents : du clavier vers le nom.</li>
+ <li>Rejouer la touche allumée elle-même ne compte pas — ça ne prouve rien.</li></ul>`},
+{id:'1j',u:1,t:'Les douze notes, sous la seconde',g:"L'examen de sortie : tout le clavier, une seconde par note.",kind:'locate',pcs:[0,1,2,3,4,5,6,7,8,9,10,11],count:20,bpm:60,cible:1000,
+ how:`<ul class="clean"><li>Validé à <b>une seconde par note</b>. C'est le seuil au-delà duquel le clavier cesse d'être un obstacle.</li>
+ <li>Ne cherche pas la vitesse des doigts : cherche à <b>ne plus réfléchir</b>.</li>
+ <li>Tant que ce n'est pas acquis, tout ce qui suit sera lent. Reviens-y autant de fois qu'il faut.</li></ul>`},
 
 {id:'2a',u:2,t:'5 doigts, main droite',g:"Pouce sur Do4, un doigt par touche, aucun à-coup.",kind:'seq',hand:'D',bpm:60,
  notes:[60,62,64,65,67,65,64,62,60],fingers:[1,2,3,4,5,4,3,2,1],reps:2,
@@ -1156,12 +1186,15 @@ const EX=[
 ];
 
 const UNITS=[
-{n:1,t:'Géographie du clavier',d:'Jour 1 · 20 min',html:`
- <p>Un clavier n'est pas 88 touches différentes&nbsp;: c'est <b>un motif de 12 touches répété 7 fois</b>. Tant que ce motif n'est pas automatique, tout le reste est lent.</p>
+{n:1,t:'Géographie du clavier',d:'10 exercices · le socle',html:`
+ <p><b>Objectif de l'unité&nbsp;: trouver n'importe quelle note du clavier en moins d'une seconde.</b> C'est le premier objectif que fixent les professeurs sérieux, et il se tient en un mois. Tant qu'il n'est pas atteint, tout le reste est lent — on déchiffre au lieu de jouer.</p>
+ <p>Un clavier n'est pas 88 touches différentes&nbsp;: c'est <b>un motif de 12 touches répété un peu plus de 7 fois</b>. Deux repères suffisent, et il n'y a rien d'autre à mémoriser.</p>
  <ul class="clean"><li>Les noires vont par groupes de <b>2</b> puis de <b>3</b>, sans exception.</li>
- <li><b>Do</b> = la blanche juste à gauche d'un groupe de 2 noires. Unique repère à mémoriser.</li>
- <li>Groupe de 2 → <b>Do Ré Mi</b>. Groupe de 3 → <b>Fa Sol La Si</b>.</li>
- <li>Le <b>Do central (Do4)</b> tombe au milieu du clavier, face à la marque du FP-10.</li></ul>`},
+ <li>Groupe de <b>2</b> noires → les blanches sont <b>Do Ré Mi</b>. Le Do est celle de gauche.</li>
+ <li>Groupe de <b>3</b> noires → les blanches sont <b>Fa Sol La Si</b>. Fa est collé à gauche, Si collé à droite.</li>
+ <li>Une noire porte le nom de sa voisine de gauche, avec un dièse&nbsp;: <b>Fa♯</b> est à droite du Fa.</li>
+ <li>Le <b>Do central (Do4)</b> tombe au milieu du clavier, face à la marque du FP-10. Le chiffre est le numéro d'octave&nbsp;: chaque octave commence sur un Do.</li></ul>
+ <p class="small muted">Les trois pièges de cette unité&nbsp;: compter depuis le bord du clavier au lieu de lire le motif, réciter l'alphabet dans sa tête, et ne jamais quitter l'octave centrale. Les exercices <b>1e</b>, <b>1f</b> et <b>1g</b> sont là pour ça — ils imposent le grave, l'aigu, puis l'octave exacte.</p>`},
 {n:2,t:'Les cinq doigts et le son',d:'Jours 2–4 · 25 min',html:`
  <p>Les doigts sont numérotés <b>1 (pouce) à 5 (auriculaire)</b> aux deux mains. Position de Do&nbsp;: un doigt par touche de Do à Sol, la main ne bouge pas.</p>
  <ul class="clean"><li>Attaque par le <b>poids du bras</b> relâché. Le doigt transmet, il ne frappe pas.</li>
@@ -1674,6 +1707,14 @@ EX.forEach(e=>{
   if(e.kind==='chords'&&!e.count&&e.items&&e.items.length&&!e.reps)
     e.reps=Math.max(1,Math.ceil(8/e.items.length));
 });
+/* Unité 1 : les réservoirs de notes se calculent — 88 touches, pas une de moins. */
+(function(){
+  const blanches=[]; for(let n=21;n<=108;n++) if(!isBlack(n)) blanches.push(n);
+  const g=id=>EX.find(e=>e.id===id);
+  const a=g('1g'); if(a) a.pool=blanches.filter(n=>n>=36&&n<=96);   /* Do2 → Do7 */
+  const b=g('1i'); if(b) b.pool=blanches.filter(n=>n>=28&&n<=100);  /* Mi1 → Mi7 */
+})();
+
 EX.sort((a,b)=>a.u-b.u);
 
 CYCLES.forEach(c=>{ const ns=UNITS.filter(u=>(u.c||1)===c.n).map(u=>u.n);
@@ -1691,6 +1732,14 @@ const Store={
   save(){ try{ localStorage.setItem(SKEY,JSON.stringify(this.s)); }catch(e){} }
 };
 Store.load();
+/* L'unité 1 a été refondue autour de l'objectif « une note en moins d'une seconde ».
+   L'ancien « 1c · Les 7 notes au chrono » est devenu 1d : on lui reporte son score,
+   sinon l'élève le retrouverait à zéro sans l'avoir démérité. */
+if(Store.s.best && Store.s.best['1c'] && !Store.s.best['1d'] && !Store.s.maj11){
+  Store.s.best['1d']=Store.s.best['1c'];
+  delete Store.s.best['1c'];
+}
+if(!Store.s.maj11){ Store.s.maj11=true; Store.save(); }
 const PASS=0.85;
 const passed=id=>(Store.s.best[id]&&Store.s.best[id].acc||0)>=PASS;
 const unitDone=u=>EX.filter(e=>e.u===u).every(e=>passed(e.id));
@@ -1706,6 +1755,14 @@ function buildSteps(ex){
   if(ex.kind==='locate'){ let last=-1;
     for(let i=0;i<ex.count;i++){ let p; do{p=pick(ex.pcs);}while(ex.pcs.length>1&&p===last);
       last=p; S.push({k:'locate',pcs:p}); } }
+  else if(ex.kind==='exact'){ let last=-1;          /* le nom ET l'octave */
+    const pool=ex.pool||[60];
+    for(let i=0;i<ex.count;i++){ let v; do{v=pick(pool);}while(pool.length>1&&v===last);
+      last=v; S.push({k:'exact',note:v}); } }
+  else if(ex.kind==='echo'){ let last=-1;           /* du clavier vers le nom */
+    const pool=ex.pool||[60];
+    for(let i=0;i<ex.count;i++){ let v; do{v=pick(pool);}while(pool.length>1&&pc(v)===pc(last));
+      last=v; S.push({k:'echo',note:v}); } }
   else if(ex.kind==='seq'){ const r=ex.reps||1;
     for(let k=0;k<r;k++) ex.notes.forEach((n,i)=>S.push({k:'seq',notes:[n],fg:ex.fingers?ex.fingers[i]:null})); }
   else if(ex.kind==='chords'){
@@ -1801,7 +1858,14 @@ const Run={
     Keys.clear('target'); Keys.fingers(); $('staffBox').innerHTML='';
     const n=this.steps.length;
     if(s.k==='locate'){
-      $('cue').innerHTML='Joue un <b>'+FR[s.pcs]+'</b><small>n’importe quelle octave · question '+(this.i+1)+' sur '+n+'</small>';
+      const z = ex.zone ? (ex.zoneT||'zone imposée')+' · entre '+nName(ex.zone[0])+' et '+nName(ex.zone[1])
+                        : 'n’importe quelle octave';
+      $('cue').innerHTML='Joue un <b>'+FR[s.pcs]+'</b><small>'+z+' · question '+(this.i+1)+' sur '+n+'</small>';
+    } else if(s.k==='exact'){
+      $('cue').innerHTML='Joue le <b>'+nName(s.note)+'</b><small>la touche exacte, pas une autre octave · question '+(this.i+1)+' sur '+n+'</small>';
+    } else if(s.k==='echo'){
+      $('cue').innerHTML='Quelle note est-ce&nbsp;?<small>rejoue-la <b>dans une autre octave</b> · question '+(this.i+1)+' sur '+n+'</small>';
+      Keys.set(s.note,'target',true);
     } else if(s.k==='seq'){
       $('cue').innerHTML=nName(s.notes[0])+(s.fg?' <b>· doigt '+s.fg+'</b>':'')+
         '<small>note '+(this.i+1)+' sur '+n+' — main '+(ex.hand==='G'?'gauche':'droite')+'</small>';
@@ -1839,11 +1903,43 @@ const Run={
     const s=this.cur(); if(!s){return;}
     let ok=false, q='bad', say='';
     if(s.k==='locate'){
-      ok = pc(e.note)===s.pcs;
+      const cb=this.ex.cible||1500;
+      const nomOk = pc(e.note)===s.pcs;
+      const zOk = !this.ex.zone || (e.note>=this.ex.zone[0] && e.note<=this.ex.zone[1]);
+      ok = nomOk && zOk;
       if(ok){ const rt=e.t-this.tStep; this.rts.push(rt);
-        q = rt<1500?'ok':rt<3000?'mid':'bad';
+        q = rt<=cb?'ok':rt<=cb*2?'mid':'bad';
         say = 'Oui — '+nName(e.note)+' en '+(rt/1000).toFixed(1)+' s.'; }
+      else if(nomOk) say = 'C’est bien un '+FR[s.pcs]+', mais il t’en faut un '+(this.ex.zoneT||'dans la zone demandée')+
+        ' : entre '+nName(this.ex.zone[0])+' et '+nName(this.ex.zone[1])+'.';
       else say = nName(e.note)+' au lieu d’un '+FR[s.pcs]+'. '+hintPc(e.note,s.pcs);
+    }
+    else if(s.k==='exact'){
+      const cb=this.ex.cible||2500;
+      ok = e.note===s.note;
+      if(ok){ const rt=e.t-this.tStep; this.rts.push(rt);
+        q = rt<=cb?'ok':rt<=cb*2?'mid':'bad';
+        say = 'Oui — '+nName(s.note)+' en '+(rt/1000).toFixed(1)+' s.'; }
+      else if(pc(e.note)===pc(s.note)){
+        const d=Math.round(Math.abs(e.note-s.note)/12);
+        say = 'Bon nom, mauvaise octave : '+nName(e.note)+' au lieu de '+nName(s.note)+'. '+
+              (e.note<s.note?'Monte':'Descends')+' de '+d+' octave'+(d>1?'s':'')+'.';
+      }
+      else say = nName(e.note)+' au lieu de '+nName(s.note)+'. '+hintStep(e.note,s.note);
+    }
+    else if(s.k==='echo'){
+      const cb=this.ex.cible||2500;
+      if(e.note===s.note){                 /* reconnue, mais ça ne prouve rien */
+        const v0=$('verdict'); v0.className='verdict info';
+        v0.textContent='C’est bien cette touche. Rejoue la même note dans une autre octave — celle-ci ne compte pas.';
+        Keys.flash(e.note,'hit',320);
+        return;
+      }
+      ok = pc(e.note)===pc(s.note);
+      if(ok){ const rt=e.t-this.tStep; this.rts.push(rt);
+        q = rt<=cb?'ok':rt<=cb*2?'mid':'bad';
+        say = 'Oui, c’était un '+FR[pc(s.note)]+'. Tu as répondu '+nName(e.note)+' en '+(rt/1000).toFixed(1)+' s.'; }
+      else say = 'Non : la touche allumée est un '+FR[pc(s.note)]+', tu as joué '+nName(e.note)+'.';
     }
     else if(s.k==='seq'||s.k==='read'){
       const tgt=s.notes?s.notes[0]:s.note;
@@ -1920,7 +2016,16 @@ const Run={
   },
 
   finish(){
-    const ex=this.ex, acc=this.tries?this.hits/this.tries:0, t1=performance.now();
+    const ex=this.ex, t1=performance.now();
+    const accBrute=this.tries?this.hits/this.tries:0;
+    /* Reconnaître une note, c'est la reconnaître vite : la vitesse compte dans la note,
+       mais on dit laquelle des deux a manqué — « 0 % de justesse » sur des notes justes
+       serait un mensonge. */
+    let acc=accBrute, sousCible=null;
+    if(ex.cible&&this.rts.length){
+      sousCible=this.rts.filter(r=>r<=ex.cible).length/this.rts.length;
+      acc=Math.min(acc,sousCible);
+    }
     this.active=false; Live.stop();
     Mon.compute();                 /* tant que le métronome tourne encore */
     Metro.stop(); Keys.clear('target'); Keys.fingers();
@@ -1950,14 +2055,21 @@ const Run={
     }
     $('chipStreak').textContent=(st[ex.id]||0)+' réussite'+((st[ex.id]||0)>1?'s':'')+' d’affilée';
 
-    const parts=[Math.round(acc*100)+' % de justesse'];
+    const parts=[Math.round(accBrute*100)+' % de justesse'];
+    if(sousCible!=null) parts.push(Math.round(sousCible*100)+' % sous la cible');
     if(this.devs.length) parts.push('écart moyen au clic '+Math.round(mean(this.devs.map(Math.abs)))+' ms');
-    if(this.rts.length) parts.push('réaction '+(mean(this.rts)/1000).toFixed(1)+' s');
+    if(this.rts.length) parts.push('réaction '+(mean(this.rts)/1000).toFixed(1)+' s'+
+      (ex.cible?' (cible '+(ex.cible/1000).toFixed(ex.cible%1000?1:0)+' s)':''));
     if(this.spreads.length) parts.push('accords étalés de '+Math.round(mean(this.spreads))+' ms');
     if(reg!=null) parts.push('régularité '+reg+'/100');
     if(plc!=null) parts.push('placement '+plc+'/100');
     const v=$('verdict'); v.className='verdict '+(acc>=PASS?'ok':'bad');
-    v.textContent=(acc>=PASS?'Validé. ':'Pas encore validé (85 % demandés). ')+parts.join(' · ');
+    const sCib=ex.cible?(ex.cible/1000).toFixed(ex.cible%1000?1:0)+' s':'';
+    const tete = acc>=PASS ? 'Validé. '
+      : (accBrute>=PASS && sousCible!=null && sousCible<PASS)
+        ? 'Les notes sont bonnes, mais trop lentes : il en faut 85 % sous '+sCib+'. '
+        : 'Pas encore validé (85 % demandés). ';
+    v.textContent=tete+parts.join(' · ');
     $('cue').innerHTML='Terminé<small>'+esc(tempoMsg)+'</small>';
     renderProg(); renderUnits(); renderHist(); renderProfil(); renderObjectif(); buildReport();
     Coach.afterExercise(ex,{acc,rt:this.rts.length?mean(this.rts):null,reg,ega,plc,bpm},features(this.t0,t1),this.errs);
@@ -1984,7 +2096,9 @@ const ERRFIX={
 function errKind(played,s,kind){
   if(kind==='chords') return 'hors_accord';
   if(kind==='rhythm') return 'rythme';
-  if(kind==='locate'){ const d=Math.abs(((pc(played)-s.pcs)+12)%12); return (d===1||d===11)?'voisine':'distante'; }
+  if(kind==='locate'){ const d=Math.abs(((pc(played)-s.pcs)+12)%12);
+    if(d===0) return 'octave';                 /* bon nom, mauvaise zone */
+    return (d===1||d===11)?'voisine':'distante'; }
   const tgt=s.notes?s.notes[0]:s.note;
   if(tgt==null) return 'autre';
   const d=played-tgt, a=Math.abs(d);
@@ -3093,7 +3207,7 @@ Bus.on('noteon',e=>{
    publié diffère de celui compilé dans la page, elle le dit, et se recharge
    d'elle-même — mais seulement si l'élève ne joue pas. Jamais au milieu
    d'un exercice : on ne coupe pas quelqu'un qui travaille. */
-const VER='v10';
+const VER='v11';
 const MAJ={
   dist:null, iv:null, t:null,
   start(){
