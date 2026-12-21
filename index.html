@@ -2632,7 +2632,7 @@ function renderProg(){
 function renderUnits(){
   const ph=$('parcHead');
   if(ph) ph.textContent=CYCLES.length+' cycles, '+UNITS.length+' unités, '+EX.length+' exercices, dans cet ordre. '+
-    'Une unité s’ouvre quand la précédente est validée à 85 %. Compte 25 à 30 minutes par jour : le cycle 1 en un mois, le cursus complet en un an.';
+    'Une unité s’ouvre quand la précédente est validée à 85 %. Tu travailles quand tu veux et aussi longtemps que tu veux : rien ici n’impose de séance. Les professeurs recommandent plutôt court et souvent — vingt minutes par jour valent mieux que trois heures le samedi, parce que le progrès se fait en grande partie pendant le sommeil. À ce rythme, le cycle 1 tient en un mois.';
   const uHTML=u=>{
     const open=unitOpen(u.n), done=unitDone(u.n);
     const list=EX.filter(e=>e.u===u.n).map(e=>{
