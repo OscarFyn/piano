@@ -311,22 +311,47 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
   main{padding:18px 24px 24px}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+
+/* ---- Cascade ---- */
+.drop{border:2px dashed var(--line); border-radius:14px; padding:24px 18px; text-align:center; transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--brass); background:rgba(224,167,58,.08)}
+.drop b{display:block; font-size:15px}
+.lib{padding:10px 0; border-top:1px solid var(--line)}
+.lib:first-child{border-top:0}
+.cascfs{position:fixed; inset:0; z-index:9000; background:#141821; overflow:hidden}
+.cascfs canvas{display:block}
+.cascHUD{position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:18px;
+  padding:11px 18px; color:#e9e5db; font:500 13px/1.3 ui-sans-serif,system-ui,-apple-system,sans-serif;
+  background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0)); pointer-events:none}
+.cascHUD b{font-size:14px; color:#fff}
+.cascHUD .grow{flex:1}
+.cascHUD .mono{font-family:ui-monospace,Menlo,monospace}
+.cascHUD button{pointer-events:auto}
+.cascEnd{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(10,12,16,.82)}
+.cascEnd[hidden]{display:none}
+.cascEndC{background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px;
+  padding:26px 30px; max-width:520px; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cascEndC h2{margin:0 0 12px}
+.cascEndC ul{margin:0 0 18px; padding-left:18px}
+.cascEndC li{margin:4px 0; font-size:14px}
 </style>
 </head>
 <body>
 <div class="app">
 
 <aside>
-  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v11</b></span></div>
+  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v12</b></span></div>
   <nav id="nav">
     <button data-v="jour" aria-current="true"><span class="n">01</span>Travailler</button>
-    <button data-v="atelier"><span class="n">02</span>Atelier</button>
-    <button data-v="parcours"><span class="n">03</span>Parcours</button>
-    <button data-v="objectif"><span class="n">04</span>Objectif</button>
-    <button data-v="analyse"><span class="n">05</span>Analyse</button>
+    <button data-v="cascade"><span class="n">02</span>Cascade</button>
+    <button data-v="atelier"><span class="n">03</span>Atelier</button>
+    <button data-v="parcours"><span class="n">04</span>Parcours</button>
+    <button data-v="objectif"><span class="n">05</span>Objectif</button>
+    <button data-v="analyse"><span class="n">06</span>Analyse</button>
     <div class="sep"></div>
-    <button data-v="methode"><span class="n">06</span>Méthode</button>
-    <button data-v="reglages"><span class="n">07</span>Réglages</button>
+    <button data-v="methode"><span class="n">07</span>Méthode</button>
+    <button data-v="reglages"><span class="n">08</span>Réglages</button>
   </nav>
   <div class="sidefoot">
     <div class="conn" id="conn"><span class="dot"></span><span id="connTxt">Piano non connecté</span></div>
@@ -522,6 +547,66 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
 <section class="view" id="v-methode" hidden></section>
 
 <!-- ======================= RÉGLAGES ======================= -->
+<section class="view" id="v-cascade" hidden>
+  <div class="card">
+    <h1>Cascade</h1>
+    <p class="muted">Le clavier complet en bas de l'écran, les notes qui descendent vers leur touche. Comme ton piano est branché, chaque note est vérifiée au passage&nbsp;: juste, fausse, en avance ou en retard.</p>
+    <div class="drop" id="cascDrop">
+      <b>Dépose ici un fichier MIDI</b>
+      <p class="small muted" style="margin:8px 0 12px">un fichier <span class="mono">.mid</span> — c'est le format qu'utilisent tous les logiciels de ce genre</p>
+      <button class="btn p" id="cascPick">Choisir un fichier…</button>
+      <input type="file" id="cascFile" accept=".mid,.midi,audio/midi" hidden>
+    </div>
+    <p class="small muted" id="cascMsg" style="margin-top:10px"></p>
+  </div>
+
+  <div class="card" id="cascPrep" hidden>
+    <div class="row spread"><h2 id="cascTitre">—</h2><span class="chip" id="cascInfo">—</span></div>
+    <div class="row" style="margin-top:12px">
+      <label class="fld">Mains
+        <select id="cascMains">
+          <option value="2">Les deux</option>
+          <option value="D">Main droite seule</option>
+          <option value="G">Main gauche seule</option>
+        </select>
+      </label>
+      <label class="fld">Vitesse
+        <select id="cascVit">
+          <option value="0.4">40 %</option>
+          <option value="0.5">50 %</option>
+          <option value="0.6">60 %</option>
+          <option value="0.75" selected>75 %</option>
+          <option value="0.9">90 %</option>
+          <option value="1">100 %</option>
+          <option value="1.15">115 %</option>
+        </select>
+      </label>
+      <label class="fld"><input type="checkbox" id="cascWait" checked> Mode attente</label>
+      <label class="fld"><input type="checkbox" id="cascAcc" checked> Jouer l'autre main</label>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn p" id="cascGo">Lancer en plein écran</button></div>
+    <p class="tiny muted" style="margin-top:10px"><b>Mode attente</b>&nbsp;: le défilement s'arrête sur chaque note tant que tu ne l'as pas trouvée. C'est le mode pour apprendre. Décoche-le pour jouer au tempo, quitte à rater des notes.<br>
+    <b>Commandes</b>&nbsp;: <b>espace</b> pause, <b>échap</b> quitter, <b>←</b> et <b>→</b> reculer ou avancer de 5 secondes.</p>
+  </div>
+
+  <div class="card">
+    <h2>Morceaux fournis</h2>
+    <p class="small muted">De quoi essayer le mode sans rien télécharger. Ce sont des arrangements simples, pas du répertoire&nbsp;: le vrai répertoire arrive par les fichiers MIDI.</p>
+    <div id="cascLib" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Où trouver des morceaux</h2>
+    <p class="small muted">Ces trois-là sont gratuits et légaux, et donnent accès à l'essentiel du répertoire classique.</p>
+    <ul class="clean">
+      <li><b>piano-midi.de</b> — environ 500 pièces pour piano seul, jouées et corrigées à la main par Bernd Krueger, sous licence Creative Commons. Bach, Beethoven, Chopin, Debussy, Grieg, Liszt, Mozart, Schubert, Schumann. C'est le meilleur point de départ&nbsp;: les fichiers sont propres et les deux mains sont sur des pistes séparées.</li>
+      <li><b>kunstderfuge.com</b> — environ 19 000 fichiers classiques. Beaucoup plus large, de qualité inégale, une partie derrière un abonnement.</li>
+      <li><b>mutopiaproject.org</b> — partitions du domaine public gravées avec LilyPond, qui fournit un MIDI pour chaque pièce.</li>
+    </ul>
+    <p class="tiny muted" style="margin-top:10px">Un <b>PDF ou une photo de partition ne peut pas être lu ici</b>&nbsp;: reconnaître des notes sur une image (OMR) reste peu fiable même dans les logiciels payants. Si tu n'as que le PDF, passe-le-moi dans la conversation&nbsp;: je lis les notes et je te fabrique le fichier.</p>
+  </div>
+</section>
+
 <section class="view" id="v-reglages" hidden>
   <div class="card">
     <h1>Brancher le piano</h1>
@@ -635,6 +720,30 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
 </section>
 
 </main>
+
+<!-- ======================= CASCADE — PLEIN ÉCRAN ======================= -->
+<div class="cascfs" id="cascFS" hidden>
+  <canvas id="cascCv"></canvas>
+  <div class="cascHUD">
+    <b id="cascNom">—</b>
+    <span class="mono" id="cascT">00:00</span>
+    <span id="cascScore">0 / 0</span>
+    <span class="mono" id="cascDev">—</span>
+    <span class="grow"></span>
+    <span id="cascHint">espace pause · échap quitter · ← → reculer / avancer de 5 s</span>
+    <button class="btn sm g" id="cascQuit">Quitter</button>
+  </div>
+  <div class="cascEnd" id="cascEnd" hidden>
+    <div class="cascEndC">
+      <h2 id="cascEndT">—</h2>
+      <ul id="cascEndL"></ul>
+      <div class="row">
+        <button class="btn p" id="cascAgain">Recommencer</button>
+        <button class="btn g" id="cascQuit2">Quitter</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ======================= MONITEUR PERMANENT ======================= -->
 <div class="mon">
@@ -2771,7 +2880,8 @@ function renderObjectif(){
 
    '<div class="card">'+
     '<h2>Le thème lui-même</h2>'+
-    '<p class="small">Je ne l’ai pas encore encodé note à note, et c’est volontaire : t’apprendre une version approximative de la mélodie te ferait mémoriser de fausses notes, ce qui se corrige très mal. Il me faut la partition pour le saisir exactement.</p>'+
+    '<p class="small">Je ne l’ai pas encodé note à note, et c’est volontaire : t’apprendre une version approximative de la mélodie te ferait mémoriser de fausses notes, ce qui se corrige très mal. Il me faut la partition exacte.</p>'+
+    '<p class="small">Le mode <b>Cascade</b> règle ça autrement : charge un fichier MIDI d’un arrangement de la Vltava, et les vraies notes descendent vers tes touches, au tempo que tu choisis. Tu peux l’ouvrir dès maintenant, même sans en avoir le niveau — à 40 % de vitesse et en mode attente, rien ne t’échappe.</p>'+
     '<p class="small muted">D’ici là, écoute-le souvent. L’oreille apprend avant les doigts, et c’est gratuit.</p>'+
    '</div>';
 
@@ -3000,7 +3110,7 @@ QUESTION DE L'ÉLÈVE : ${q}`;
    16 · Navigation
    ==================================================================== */
 function show(v){
-  ['jour','atelier','parcours','objectif','analyse','methode','reglages'].forEach(k=>{
+  ['jour','cascade','atelier','parcours','objectif','analyse','methode','reglages'].forEach(k=>{
     const el=$('v-'+k); if(el)el.hidden=(k!==v);
     const b=$('nav').querySelector('[data-v="'+k+'"]');
     if(b){ if(k===v)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }
@@ -3089,6 +3199,13 @@ Bus.on('pedal',on=>{ if(!on)return; const n=Date.now();
 window.addEventListener('keydown',ev=>{
   const t=ev.target;
   if(t&&t.matches&&t.matches('input,select,textarea'))return;
+  if(Casc.on){
+    if(ev.code==='Space'){ Casc.pause(); ev.preventDefault(); return; }
+    if(ev.key==='Escape'){ Casc.arrete(); ev.preventDefault(); return; }
+    if(ev.key==='ArrowLeft'){ Casc.saute(-5000); ev.preventDefault(); return; }
+    if(ev.key==='ArrowRight'){ Casc.saute(5000); ev.preventDefault(); return; }
+    return;
+  }
   if(ev.code==='Space'){ if(Seance.togglePause()) ev.preventDefault(); }
   else if(ev.key==='ArrowRight'||ev.key==='s'||ev.key==='S'){ if(Seance.hotkey('skip')) ev.preventDefault(); }
   else if(ev.key==='r'||ev.key==='R') Seance.hotkey('again');
@@ -3202,12 +3319,425 @@ Bus.on('noteon',e=>{
   Seance.fc=(Seance.fc||0)+1;
   if(Seance.fc>=b.notes){ Seance.fc=0; Seance.next(); }
 });
+
+/* ====================================================================
+   17 · CASCADE — les notes descendent vers les touches
+   --------------------------------------------------------------------
+   Un fichier MIDI contient exactement ce qu'il faut : quelles notes,
+   quand, et combien de temps. On le lit, on le fait tomber, et comme le
+   piano est branché on sait à la milliseconde si la touche jouée est la
+   bonne. Rien d'autre à deviner, et aucune partition à reconnaître à
+   l'image — ce que personne ne fait de façon fiable.
+   ==================================================================== */
+
+/* --- lecture d'un fichier MIDI standard (format 0 ou 1) --- */
+function parseMidi(buf){
+  const d=new DataView(buf); let p=0;
+  const tag=()=>{ let s=''; for(let i=0;i<4;i++) s+=String.fromCharCode(d.getUint8(p++)); return s; };
+  const u32=()=>{ const v=d.getUint32(p); p+=4; return v; };
+  const u16=()=>{ const v=d.getUint16(p); p+=2; return v; };
+  const vlq=()=>{ let v=0,c; do{ c=d.getUint8(p++); v=(v<<7)|(c&0x7f); }while(c&0x80); return v; };
+
+  if(d.byteLength<14 || tag()!=='MThd') throw new Error('Ce fichier n’est pas un MIDI.');
+  const hlen=u32(); u16(); const ntrk=u16(); const div=u16();
+  p+=Math.max(0,hlen-6);
+  if(div & 0x8000) throw new Error('MIDI en time-code SMPTE : non géré.');
+  const tpq=div||480;
+
+  const tempos=[{tick:0,us:500000}];
+  const tracks=[]; let titre='';
+
+  for(let t=0;t<ntrk && p+8<=d.byteLength;t++){
+    const id=tag(), len=u32(), end=Math.min(d.byteLength,p+len);
+    if(id!=='MTrk'){ p=end; continue; }
+    let tick=0, run=0; const open={}, out=[]; let nom='';
+    while(p<end){
+      tick+=vlq();
+      if(p>=end) break;
+      let b=d.getUint8(p);
+      if(b&0x80){ p++; if(b<0xf0) run=b; } else { b=run; }
+      const cmd=b&0xf0, ch=b&0x0f;
+      if(b===0xff){
+        const type=d.getUint8(p++), l=vlq();
+        if(type===0x51 && l===3) tempos.push({tick,us:(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2)});
+        else if(type===0x03 || type===0x01){ let s=''; for(let i=0;i<l;i++) s+=String.fromCharCode(d.getUint8(p+i));
+          if(type===0x03 && !nom) nom=s.trim(); if(type===0x03 && !titre) titre=s.trim(); }
+        p+=l;
+      }
+      else if(b===0xf0||b===0xf7){ const l=vlq(); p+=l; }
+      else if(cmd===0x90||cmd===0x80){
+        const n=d.getUint8(p++), v=d.getUint8(p++);
+        if(ch===9) continue;                      /* canal 10 : percussions */
+        const k=ch*128+n;
+        if(cmd===0x90 && v>0){ (open[k]=open[k]||[]).push({tick,vel:v}); }
+        else { const s=open[k]&&open[k].shift();
+          if(s) out.push({n,tk:s.tick,tke:tick,vel:s.vel,ch}); }
+      }
+      else if(cmd===0xa0||cmd===0xb0||cmd===0xe0){ p+=2; }
+      else if(cmd===0xc0||cmd===0xd0){ p+=1; }
+      else { p=end; break; }                       /* flux illisible : on arrête cette piste */
+    }
+    p=end;
+    for(const k in open) (open[k]||[]).forEach(s=>out.push({n:+k%128,tk:s.tick,tke:s.tick+tpq,vel:s.vel,ch:Math.floor(k/128)}));
+    if(out.length) tracks.push({nom,notes:out});
+  }
+  if(!tracks.length) throw new Error('Aucune note trouvée dans ce fichier.');
+
+  /* table des tempos : ticks → millisecondes */
+  tempos.sort((a,b)=>a.tick-b.tick);
+  const map=[]; let ms=0, lt=0, us=500000;
+  tempos.forEach(x=>{ ms+=(x.tick-lt)*us/tpq/1000; lt=x.tick; us=x.us; map.push({tick:x.tick,ms,us}); });
+  const toMs=tick=>{ let i=0; while(i+1<map.length && map[i+1].tick<=tick) i++;
+    return map[i].ms + (tick-map[i].tick)*map[i].us/tpq/1000; };
+
+  /* mains : par piste si le fichier en a deux, sinon par hauteur */
+  const gros=[...tracks].sort((a,b)=>b.notes.length-a.notes.length).slice(0,2);
+  let hD=null,hG=null;
+  if(gros.length===2 && gros[1].notes.length>=Math.max(3,gros[0].notes.length*0.10)){
+    const medP=t=>med(t.notes.map(x=>x.n))||0;
+    const [a,b]=gros; if(medP(a)>=medP(b)){ hD=a; hG=b; } else { hD=b; hG=a; }
+  }
+  const notes=[];
+  tracks.forEach(t=>{
+    const main = t===hD ? 'D' : t===hG ? 'G' : null;
+    t.notes.forEach(x=>{
+      const t0=toMs(x.tk), t1=toMs(x.tke);
+      notes.push({n:x.n, t:t0, d:Math.max(70,t1-t0), hand: main||(x.n<60?'G':'D'), vel:x.vel});
+    });
+  });
+  notes.sort((a,b)=>a.t-b.t || a.n-b.n);
+  const dur=notes.reduce((m,x)=>Math.max(m,x.t+x.d),0);
+  return {titre, notes, dur, pistes:tracks.length, deuxMains:!!(hD&&hG)};
+}
+
+/* --- morceaux fournis, pour que le mode marche sans rien télécharger --- */
+function seqNotes(str,hand,bpm,t0){
+  const spb=60000/bpm; let t=t0||0; const out=[];
+  String(str).trim().split(/\s+/).forEach(tok=>{
+    const i=tok.indexOf(':'), tete=i<0?tok:tok.slice(0,i), d=i<0?1:parseFloat(tok.slice(i+1))||1;
+    if(tete!=='.') tete.split('+').forEach(x=>out.push({n:+x,t,d:d*spb*0.92,hand}));
+    t+=d*spb;
+  });
+  return out;
+}
+const LIB=[
+  {id:'clair', t:'Au clair de la lune', s:'arrangement simple, main droite', bpm:100, build(){
+    const ph='60 60 60 62 64:2 62:2 60 64 62 62 60:4';
+    const b ='62 62 62 62 69:2 69:2 62 60 59 57 55:4';
+    const spb=60000/100;
+    let n=[], t=0;
+    [ph,ph,b,ph].forEach(s=>{ n=n.concat(seqNotes(s,'D',100,t)); t+=16*spb; });
+    return n;
+  }},
+  {id:'joie', t:'Hymne à la joie', s:'Beethoven · arrangement simple, main droite', bpm:104, build(){
+    const a='64 64 65 67 67 65 64 62 60 60 62 64 64:1.5 62:0.5 62:2';
+    const b='64 64 65 67 67 65 64 62 60 60 62 64 62:1.5 60:0.5 60:2';
+    const spb=60000/104;
+    return seqNotes(a,'D',104,0).concat(seqNotes(b,'D',104,16*spb));
+  }},
+  {id:'gamme', t:'Gamme de Do, deux mains', s:'pour régler le mode et vérifier le réglage', bpm:72, build(){
+    const m='60 62 64 65 67 69 71 72 71 69 67 65 64 62 60:2';
+    const g='48 50 52 53 55 57 59 60 59 57 55 53 52 50 48:2';
+    return seqNotes(m,'D',72,0).concat(seqNotes(g,'G',72,0));
+  }}
+];
+
+const Casc={
+  song:null, notes:[], groups:[], req:[], acc:[],
+  on:false, paused:false, T:0, last:0, raf:null, fini:false,
+  speed:1, mains:'2', wait:true, accomp:true,
+  ok:0, err:0, devs:[], flash:{}, attente:null, hud:0,
+  LEAD:2400, TOL:400,
+
+  /* ---------- préparation ---------- */
+  charge(song){
+    this.song=song;
+    $('cascPrep').hidden=false;
+    $('cascTitre').textContent=song.titre||'Sans titre';
+    const mn=song.notes.length, mins=Math.floor(song.dur/60000), secs=Math.round(song.dur%60000/1000);
+    const mainsVues=new Set(song.notes.map(x=>x.hand));
+    const duree = mins ? mins+' min '+String(secs).padStart(2,'0')+' s' : secs+' s';
+    $('cascInfo').textContent=mn+' notes · '+duree+
+      ' · '+(mainsVues.size>1?'deux mains':'une seule main')+
+      (song.pistes ? ' · '+song.pistes+' piste'+(song.pistes>1?'s':'')+
+        (song.deuxMains?', mains séparées par le fichier':', mains déduites de la hauteur') : '');
+    $('cascMsg').textContent='';
+    $('cascPrep').scrollIntoView({behavior:'smooth',block:'nearest'});
+  },
+
+  ouvre(file){
+    const m=$('cascMsg');
+    if(!file){ return; }
+    if(!/\.midi?$/i.test(file.name)){
+      m.className='small bad';
+      m.textContent='« '+file.name+' » n’est pas un fichier MIDI. Il faut un .mid — un PDF ou une image de partition ne peut pas être lu.';
+      return;
+    }
+    m.className='small muted'; m.textContent='Lecture de '+file.name+'…';
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const s=parseMidi(r.result);
+        if(!s.titre) s.titre=file.name.replace(/\.midi?$/i,'');
+        this.charge(s);
+      }catch(e){
+        m.className='small bad';
+        m.textContent='Lecture impossible : '+e.message;
+      }
+    };
+    r.onerror=()=>{ m.className='small bad'; m.textContent='Le fichier n’a pas pu être lu.'; };
+    r.readAsArrayBuffer(file);
+  },
+
+  /* ---------- mise en route ---------- */
+  demarre(){
+    if(!this.song) return;
+    this.mains=$('cascMains').value;
+    this.speed=parseFloat($('cascVit').value)||1;
+    this.wait=$('cascWait').checked;
+    this.accomp=$('cascAcc').checked;
+
+    this.notes=this.song.notes.map(x=>({...x,hit:false,miss:false,dev:0,joue:false}));
+    this.req = this.mains==='2' ? this.notes : this.notes.filter(x=>x.hand===this.mains);
+    this.acc = this.notes.filter(x=>this.req.indexOf(x)<0);
+
+    /* groupes d'attaque : un accord se joue d'un bloc */
+    this.groups=[]; let g=null;
+    this.req.forEach(x=>{ if(!g||x.t-g.t>45){ g={t:x.t,notes:[x]}; this.groups.push(g); } else g.notes.push(x); });
+
+    this.ok=0; this.err=0; this.devs=[]; this.flash={}; this.attente=null; this.fini=false;
+    this.T=-1200; this.paused=false; this.on=true; this.last=performance.now();
+
+    Seance.focus && Seance.focus(false);
+    Metro.stop(); if(typeof Prof!=='undefined') Prof.cut();
+    const fs=$('cascFS'); fs.hidden=false;
+    document.body.style.overflow='hidden';
+    if(fs.requestFullscreen) fs.requestFullscreen().catch(()=>{});
+    this.resize();
+    $('cascEnd').hidden=true;
+    Audio2.c;                                  /* réveille l'audio sur le geste de l'élève */
+    this.boucle();
+  },
+
+  arrete(){
+    if(!this.on) return;
+    this.on=false; cancelAnimationFrame(this.raf);
+    document.body.style.overflow='';
+    $('cascFS').hidden=true;
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    Keys.clear('target');
+  },
+
+  pause(){ if(!this.on) return false; this.paused=!this.paused; this.last=performance.now();
+    $('cascHint').textContent=this.paused?'EN PAUSE — barre d’espace pour reprendre':
+      'espace pause · échap quitter · ← → reculer / avancer de 5 s';
+    return true; },
+
+  saute(ms){ if(!this.on) return;
+    this.T=clamp(this.T+ms,-1200,this.song.dur+1500);
+    this.notes.forEach(x=>{ if(x.t>this.T){ x.hit=false; x.miss=false; } });
+  },
+
+  /* ---------- géométrie du clavier, 88 touches ---------- */
+  resize(){
+    const cv=$('cascCv'), dpr=Math.min(window.devicePixelRatio||1,1.5);
+    const w=window.innerWidth, h=window.innerHeight;
+    cv.style.width=w+'px'; cv.style.height=h+'px';
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    this.w=w; this.h=h;
+    this.kbH=clamp(Math.round(h*0.19),86,150);
+    this.lineY=h-this.kbH;
+    const bl=[]; for(let n=21;n<=108;n++) if(!isBlack(n)) bl.push(n);
+    const ww=w/bl.length; this.ww=ww;
+    this.X={}; this.W={};
+    bl.forEach((n,i)=>{ this.X[n]=i*ww; this.W[n]=ww; });
+    for(let n=21;n<=108;n++) if(isBlack(n)){ const bw=ww*0.6; this.X[n]=this.X[n-1]+ww-bw/2; this.W[n]=bw; }
+    this.blanches=bl;
+    const cs=getComputedStyle(document.documentElement);
+    this.col={
+      kw: cs.getPropertyValue('--kw').trim()||'#fffefb',
+      kb: cs.getPropertyValue('--kb').trim()||'#201c17',
+      kedge: cs.getPropertyValue('--kedge').trim()||'#c6bca8'
+    };
+  },
+
+  /* ---------- horloge et logique ---------- */
+  boucle(){
+    this.raf=requestAnimationFrame(()=>this.boucle());
+    const now=performance.now(), dt=Math.min(100,now-this.last); this.last=now;
+
+    if(!this.paused){
+      let gel=false;
+      if(this.wait){
+        const g=this.groups.find(x=>!x.notes.every(n=>n.hit));
+        this.attente=g||null;
+        if(g && this.T>=g.t){ this.T=g.t; gel=true; }
+      }
+      if(!gel) this.T+=dt*this.speed;
+    }
+
+    /* notes ratées (hors mode attente) */
+    if(!this.wait) this.req.forEach(x=>{ if(!x.hit&&!x.miss&&this.T>x.t+this.TOL) x.miss=true; });
+
+    /* accompagnement : l'autre main se joue toute seule */
+    if(this.accomp && !this.paused) this.acc.forEach(x=>{
+      if(!x.joue && this.T>=x.t && this.T<x.t+250){ x.joue=true;
+        Synth.note(x.n, Audio2.c.currentTime+0.01, Math.min(1.6,x.d/1000), 0.13); }
+    });
+
+    this.dessine();
+
+    if(now-this.hud>200){ this.hud=now; this.majHUD(); }
+    if(!this.fini && this.T>this.song.dur+900){ this.fini=true; this.bilan(); }
+  },
+
+  /* ---------- dessin ---------- */
+  dessine(){
+    const g=$('cascCv').getContext('2d'), w=this.w, h=this.h, lineY=this.lineY, L=this.LEAD;
+    const C=this.col||{kw:'#fffefb',kb:'#201c17',kedge:'#c6bca8'};
+    /* le fond reste sombre dans les deux thèmes : c'est ce qui fait ressortir les notes */
+    g.fillStyle='#141821';
+    g.fillRect(0,0,w,h);
+
+    /* colonnes des touches blanches, repères discrets */
+    g.fillStyle='rgba(255,255,255,0.035)';
+    this.blanches.forEach((n,i)=>{ if(pc(n)===0) g.fillRect(this.X[n],0,this.ww,lineY); });
+    g.strokeStyle='rgba(255,255,255,0.07)'; g.lineWidth=1;
+    this.blanches.forEach(n=>{ if(pc(n)===0||pc(n)===5){ g.beginPath();
+      g.moveTo(Math.round(this.X[n])+0.5,0); g.lineTo(Math.round(this.X[n])+0.5,lineY); g.stroke(); } });
+
+    /* les notes qui tombent */
+    const T=this.T;
+    for(const x of this.notes){
+      const dy=(x.t-T)/L*lineY;
+      const y1=lineY-dy;                 /* attaque */
+      const hgt=Math.max(6,x.d/L*lineY);
+      const y0=y1-hgt;                   /* fin */
+      if(y0>lineY+4 || y1<-40) continue;
+      const req=this.req.indexOf(x)>=0;
+      const X=this.X[x.n], W=this.W[x.n]; if(X==null) continue;
+      let c;
+      if(!req) c = isBlack(x.n)?'rgba(120,132,150,0.30)':'rgba(140,152,170,0.34)';
+      else if(x.hit) c = '#3f9e63';
+      else if(x.miss) c = '#8d3b3b';
+      else c = x.hand==='D' ? (isBlack(x.n)?'#b8831f':'#e0a73a') : (isBlack(x.n)?'#1f6f86':'#2f93ad');
+      g.fillStyle=c;
+      const pad=Math.max(1,W*0.07);
+      this.rrect(g, X+pad, Math.min(y0,lineY), W-pad*2, Math.max(4,Math.min(y1,lineY+4)-Math.min(y0,lineY)), Math.min(6,W/3));
+      g.fill();
+      if(req && !x.hit && !x.miss && y1>lineY-2 && this.ww>13){
+        g.fillStyle='rgba(0,0,0,0.55)'; g.font='600 '+Math.min(12,this.ww*0.8)+'px ui-sans-serif,system-ui';
+        g.textAlign='center'; g.fillText(FR[pc(x.n)], X+W/2, Math.min(y1,lineY)-4);
+      }
+    }
+
+    /* ligne de frappe */
+    g.fillStyle='rgba(224,167,58,0.85)'; g.fillRect(0,lineY-2,w,2);
+
+    /* clavier */
+    const att=this.attente? new Set(this.attente.notes.filter(n=>!n.hit).map(n=>n.n)) : new Set();
+    const now=performance.now();
+    g.fillStyle=C.kw; g.fillRect(0,lineY,w,this.kbH);
+    this.blanches.forEach(n=>{
+      const X=this.X[n], W=this.ww;
+      let f=null;
+      if(att.has(n)) f='#f0c260';
+      const fl=this.flash[n]; if(fl && now-fl.t<180) f=fl.bad?'#d06a6a':'#6fc08c';
+      g.fillStyle=f||C.kw;
+      g.fillRect(X,lineY,W,this.kbH);
+      g.strokeStyle=C.kedge; g.lineWidth=1;
+      g.strokeRect(Math.round(X)+0.5,lineY+0.5,W,this.kbH-1);
+      if(pc(n)===0 && this.ww>15){
+        g.fillStyle='rgba(0,0,0,0.42)'; g.textAlign='center';
+        g.font='600 '+Math.min(11,this.ww*0.62)+'px ui-sans-serif,system-ui';
+        g.fillText('Do'+oct(n), X+W/2, lineY+this.kbH-7);
+      }
+    });
+    for(let n=21;n<=108;n++) if(isBlack(n)){
+      const X=this.X[n], W=this.W[n], H=this.kbH*0.62;
+      let f=null;
+      if(att.has(n)) f='#caa03f';
+      const fl=this.flash[n]; if(fl && now-fl.t<180) f=fl.bad?'#a94545':'#3f8a60';
+      g.fillStyle=f||C.kb;
+      g.fillRect(X,lineY,W,H);
+    }
+  },
+
+  rrect(g,x,y,w,h,r){
+    r=Math.max(0,Math.min(r,w/2,h/2));
+    g.beginPath();
+    g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+    g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+    g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+  },
+
+  /* ---------- le piano répond ---------- */
+  onNote(e){
+    if(!this.on||this.paused) return;
+    const T=this.T;
+    let best=null, bd=1e9;
+    for(const x of this.req){
+      if(x.hit) continue;
+      if(x.n!==e.note) continue;
+      const d=Math.abs(x.t-T);
+      if(d<bd && d<(this.wait?1200:this.TOL)){ bd=d; best=x; }
+    }
+    if(best){ best.hit=true; best.miss=false; best.dev=T-best.t;
+      this.ok++; this.devs.push(T-best.t);
+      this.flash[e.note]={t:performance.now(),bad:false};
+    } else {
+      this.err++;
+      this.flash[e.note]={t:performance.now(),bad:true};
+    }
+  },
+
+  majHUD(){
+    const tot=this.req.length, vus=this.ok+this.err;
+    const s=Math.max(0,Math.round(this.T/1000));
+    $('cascT').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+
+      ' / '+String(Math.floor(this.song.dur/60000)).padStart(2,'0')+':'+String(Math.round(this.song.dur%60000/1000)).padStart(2,'0');
+    $('cascScore').textContent=this.ok+' / '+tot+(this.err?' · '+this.err+' fausse'+(this.err>1?'s':''):'');
+    const dv=this.devs.length?Math.round(mean(this.devs)):null;
+    $('cascDev').textContent=dv==null?'—':(dv>0?'+':'')+dv+' ms';
+  },
+
+  bilan(){
+    const tot=this.req.length, pct=tot?Math.round(100*this.ok/tot):0;
+    const dv=this.devs.length?Math.round(mean(this.devs)):null;
+    const sdv=this.devs.length?Math.round(sd(this.devs)):null;
+    $('cascEndT').textContent=pct+' % des notes jouées';
+    const li=[];
+    li.push(this.ok+' notes justes sur '+tot);
+    if(this.err) li.push(this.err+' note'+(this.err>1?'s':'')+' fausse'+(this.err>1?'s':''));
+    if(dv!=null) li.push('placement moyen '+(dv>0?'+':'')+dv+' ms'+(dv>60?' — tu es en retard sur la note':dv<-60?' — tu anticipes':''));
+    if(sdv!=null) li.push('régularité du placement ±'+sdv+' ms');
+    if(this.speed!==1) li.push('joué à '+Math.round(this.speed*100)+' % du tempo');
+    $('cascEndL').innerHTML=li.map(x=>'<li>'+esc(x)+'</li>').join('');
+    $('cascEnd').hidden=false;
+    this.paused=true;
+  }
+};
+
+function renderCascLib(){
+  const el=$('cascLib'); if(!el) return;
+  el.innerHTML=LIB.map(x=>'<div class="row spread lib"><span><b>'+esc(x.t)+'</b><br><span class="tiny muted">'+
+    esc(x.s)+'</span></span><button class="btn sm g" data-lib="'+x.id+'">Charger</button></div>').join('');
+  el.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{
+    const x=LIB.find(y=>y.id===b.dataset.lib); if(!x) return;
+    const notes=x.build(); notes.sort((a,b)=>a.t-b.t||a.n-b.n);
+    Casc.charge({titre:x.t, notes, dur:notes.reduce((m,y)=>Math.max(m,y.t+y.d),0), pistes:0,
+      deuxMains:new Set(notes.map(y=>y.hand)).size>1});
+  });
+}
+
 /* ==================== 16 · MISE À JOUR AUTOMATIQUE ====================
    La page demande ver.txt, à côté d'elle, une fois par minute. Si le numéro
    publié diffère de celui compilé dans la page, elle le dit, et se recharge
    d'elle-même — mais seulement si l'élève ne joue pas. Jamais au milieu
    d'un exercice : on ne coupe pas quelqu'un qui travaille. */
-const VER='v11';
+const VER='v12';
 const MAJ={
   dist:null, iv:null, t:null,
   start(){
@@ -3283,11 +3813,31 @@ Run.select(nextEx().id);
 Seance.build();
 renderProg(); renderUnits(); renderMethode(); renderHist(); renderProfil(); buildReport();
 status();
-show(['jour','atelier','parcours','objectif','analyse','methode','reglages'].includes(Store.s.view)?Store.s.view:'jour');
+show(['jour','cascade','atelier','parcours','objectif','analyse','methode','reglages'].includes(Store.s.view)?Store.s.view:'jour');
 Coach.init();
 if(navigator.requestMIDIAccess&&navigator.permissions){
   navigator.permissions.query({name:'midi'}).then(p=>{ if(p.state==='granted') connect(null); }).catch(()=>{});
 }
+
+/* --- Cascade --- */
+renderCascLib();
+$('cascPick').onclick=()=>$('cascFile').click();
+$('cascFile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; Casc.ouvre(f); };
+(function(){
+  const dz=$('cascDrop'), vue=$('v-cascade');
+  const prend=e=>{ e.preventDefault(); dz.classList.remove('over');
+    const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) Casc.ouvre(f); };
+  ['dragenter','dragover'].forEach(k=>vue.addEventListener(k,e=>{ e.preventDefault(); dz.classList.add('over'); }));
+  vue.addEventListener('dragleave',e=>{ if(e.target===vue) dz.classList.remove('over'); });
+  vue.addEventListener('drop',prend);
+})();
+$('cascGo').onclick=()=>{ $('cascNom').textContent=Casc.song?Casc.song.titre:'—'; Casc.demarre(); };
+$('cascQuit').onclick=()=>Casc.arrete();
+$('cascQuit2').onclick=()=>Casc.arrete();
+$('cascAgain').onclick=()=>{ $('cascEnd').hidden=true; Casc.demarre(); };
+window.addEventListener('resize',()=>{ if(Casc.on) Casc.resize(); });
+document.addEventListener('fullscreenchange',()=>{ if(Casc.on && !document.fullscreenElement) Casc.arrete(); });
+Bus.on('noteon',e=>Casc.onNote(e));
 
 $('majGo').onclick=()=>MAJ.go();
 $('majNo').onclick=()=>MAJ.later();
