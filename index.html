@@ -341,7 +341,7 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
 <div class="app">
 
 <aside>
-  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v12</b></span></div>
+  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v13</b></span></div>
   <nav id="nav">
     <button data-v="jour" aria-current="true"><span class="n">01</span>Travailler</button>
     <button data-v="cascade"><span class="n">02</span>Cascade</button>
@@ -3446,7 +3446,7 @@ const Casc={
   song:null, notes:[], groups:[], req:[], acc:[],
   on:false, paused:false, T:0, last:0, raf:null, fini:false,
   speed:1, mains:'2', wait:true, accomp:true,
-  ok:0, err:0, devs:[], flash:{}, attente:null, hud:0,
+  ok:0, err:0, devs:[], flash:{}, attente:null, hud:0, gi:0,
   LEAD:2400, TOL:400,
 
   /* ---------- préparation ---------- */
@@ -3505,7 +3505,7 @@ const Casc={
     this.groups=[]; let g=null;
     this.req.forEach(x=>{ if(!g||x.t-g.t>45){ g={t:x.t,notes:[x]}; this.groups.push(g); } else g.notes.push(x); });
 
-    this.ok=0; this.err=0; this.devs=[]; this.flash={}; this.attente=null; this.fini=false;
+    this.ok=0; this.err=0; this.devs=[]; this.flash={}; this.attente=null; this.fini=false; this.gi=0;
     this.T=-1200; this.paused=false; this.on=true; this.last=performance.now();
 
     Seance.focus && Seance.focus(false);
@@ -3536,6 +3536,15 @@ const Casc={
   saute(ms){ if(!this.on) return;
     this.T=clamp(this.T+ms,-1200,this.song.dur+1500);
     this.notes.forEach(x=>{ if(x.t>this.T){ x.hit=false; x.miss=false; } });
+    this.gi=0;
+  },
+
+  /* Le groupe d'attaque en cours : le premier dont toutes les notes ne sont pas
+     encore jouées. L'index n'avance que vers l'avant, pour ne pas reparcourir
+     des milliers de groupes à chaque image. */
+  groupe(){
+    while(this.gi<this.groups.length && this.groups[this.gi].notes.every(x=>x.hit)) this.gi++;
+    return this.groups[this.gi]||null;
   },
 
   /* ---------- géométrie du clavier, 88 touches ---------- */
@@ -3570,7 +3579,7 @@ const Casc={
     if(!this.paused){
       let gel=false;
       if(this.wait){
-        const g=this.groups.find(x=>!x.notes.every(n=>n.hit));
+        const g=this.groupe();
         this.attente=g||null;
         if(g && this.T>=g.t){ this.T=g.t; gel=true; }
       }
@@ -3677,12 +3686,21 @@ const Casc={
   onNote(e){
     if(!this.on||this.paused) return;
     const T=this.T;
-    let best=null, bd=1e9;
-    for(const x of this.req){
-      if(x.hit) continue;
-      if(x.n!==e.note) continue;
-      const d=Math.abs(x.t-T);
-      if(d<bd && d<(this.wait?1200:this.TOL)){ bd=d; best=x; }
+    let best=null;
+    if(this.wait){
+      /* En mode attente, seules comptent les notes de l'attaque en cours.
+         Sans cette restriction, jouer par erreur une note qui revient plus
+         loin dans le morceau la validait d'avance, et elle n'était plus
+         demandée quand son tour venait. */
+      const g=this.groupe();
+      if(g) best = g.notes.find(x=>!x.hit && x.n===e.note) || null;
+    } else {
+      let bd=1e9;
+      for(const x of this.req){
+        if(x.hit || x.n!==e.note) continue;
+        const d=Math.abs(x.t-T);
+        if(d<bd && d<this.TOL){ bd=d; best=x; }
+      }
     }
     if(best){ best.hit=true; best.miss=false; best.dev=T-best.t;
       this.ok++; this.devs.push(T-best.t);
@@ -3737,7 +3755,7 @@ function renderCascLib(){
    publié diffère de celui compilé dans la page, elle le dit, et se recharge
    d'elle-même — mais seulement si l'élève ne joue pas. Jamais au milieu
    d'un exercice : on ne coupe pas quelqu'un qui travaille. */
-const VER='v12';
+const VER='v13';
 const MAJ={
   dist:null, iv:null, t:null,
   start(){
