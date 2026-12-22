@@ -341,7 +341,7 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
 <div class="app">
 
 <aside>
-  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v13</b></span></div>
+  <div class="brand"><b>Piano depuis zéro</b><span>Roland FP-10 · analyse permanente · <b style="color:var(--brass)" id="verTag">v14</b></span></div>
   <nav id="nav">
     <button data-v="jour" aria-current="true"><span class="n">01</span>Travailler</button>
     <button data-v="cascade"><span class="n">02</span>Cascade</button>
@@ -593,6 +593,13 @@ svg.staff{display:block; margin:0 auto; max-width:100%}
     <h2>Morceaux fournis</h2>
     <p class="small muted">De quoi essayer le mode sans rien télécharger. Ce sont des arrangements simples, pas du répertoire&nbsp;: le vrai répertoire arrive par les fichiers MIDI.</p>
     <div id="cascLib" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card note">
+    <b>À quoi sert vraiment ce mode — et à quoi il ne sert pas</b>
+    <p class="small" style="margin-top:7px">Les professeurs de piano appellent ça « peindre par numéros », et ils ont raison&nbsp;: suivre des barres qui descendent n'apprend pas à lire la musique. Ça apprend un morceau, un seul, par imitation de gestes. Le témoignage qui revient partout est le même&nbsp;: « j'ai appris dix morceaux comme ça, puis je m'y suis mis à la lecture ».</p>
+    <p class="small">Sa vraie valeur est ailleurs, et elle est réelle&nbsp;: <b>elle donne envie de jouer</b>, et elle permet d'approcher une pièce très au-dessus de son niveau de lecture. C'est aussi un excellent travail de <b>rythme</b> et de <b>coordination des deux mains</b>.</p>
+    <p class="small"><b>La règle à tenir</b>&nbsp;: la Cascade ne remplace jamais le travail de lecture, et n'est jamais utilisée pour une pièce que tu serais capable de déchiffrer. Un passage de lecture est intercalé dans chaque séance de l'onglet <i>Travailler</i>&nbsp;: c'est là que se construit ce qui te servira sur tous les morceaux à venir.</p>
   </div>
 
   <div class="card">
@@ -965,10 +972,21 @@ const Keys={
 /* ====================================================================
    6 · Portée
    ==================================================================== */
-function staff(note,clef){
+function staff(note,clef,prev){
   const W=250,H=150,S=12,x=150,top=42,bot=top+4*S;
   const ref=clef==='F'?dia(43):dia(64);
   const y=bot-(dia(note)-ref)*(S/2);
+  /* note de référence, en gris : on lit la distance, pas le nom */
+  let avant='';
+  if(prev!=null){
+    const xp=x-52, yp=bot-(dia(prev)-ref)*(S/2);
+    let lp='';
+    for(let v=bot+S;v<=yp+1;v+=S) lp+=`<line x1="${xp-14}" y1="${v}" x2="${xp+14}" y2="${v}" stroke="var(--muted)" stroke-width="1.2"/>`;
+    for(let v=top-S;v>=yp-1;v-=S) lp+=`<line x1="${xp-14}" y1="${v}" x2="${xp+14}" y2="${v}" stroke="var(--muted)" stroke-width="1.2"/>`;
+    const upp=yp>top+2*S;
+    avant=lp+`<ellipse cx="${xp}" cy="${yp}" rx="8" ry="5.9" fill="var(--muted)" opacity=".55" transform="rotate(-18 ${xp} ${yp})"/>`+
+      `<line x1="${upp?xp+8:xp-8}" y1="${yp+(upp?-1:1)}" x2="${upp?xp+8:xp-8}" y2="${yp+(upp?-38:38)}" stroke="var(--muted)" stroke-width="1.5" opacity=".55"/>`;
+  }
   let led='';
   for(let v=bot+S;v<=y+1;v+=S) led+=`<line x1="${x-16}" y1="${v}" x2="${x+16}" y2="${v}" stroke="currentColor" stroke-width="1.4"/>`;
   for(let v=top-S;v>=y-1;v-=S) led+=`<line x1="${x-16}" y1="${v}" x2="${x+16}" y2="${v}" stroke="currentColor" stroke-width="1.4"/>`;
@@ -977,6 +995,7 @@ function staff(note,clef){
     ${[0,1,2,3,4].map(i=>`<line x1="26" y1="${top+i*S}" x2="${W-14}" y2="${top+i*S}" stroke="currentColor" stroke-width="1.1" opacity=".7"/>`).join('')}
     <text x="30" y="${clef==='F'?top+2.2*S:top+3.6*S}" font-size="${clef==='F'?40:60}" fill="currentColor" font-family="Baskerville,Times,serif">${clef==='F'?'𝄢':'𝄞'}</text>
     <text x="27" y="${H-6}" font-size="10.5" fill="var(--muted)" font-family="IBM Plex Sans,sans-serif">${clef==='F'?'clé de fa — main gauche':'clé de sol — main droite'}</text>
+    ${avant}
     ${led}
     <ellipse cx="${x}" cy="${y}" rx="8" ry="5.9" fill="currentColor" transform="rotate(-18 ${x} ${y})"/>
     <line x1="${up?x+8:x-8}" y1="${y+(up?-1:1)}" x2="${up?x+8:x-8}" y2="${y+(up?-40:40)}" stroke="currentColor" stroke-width="1.6"/>
@@ -1812,6 +1831,59 @@ EX.push(
  <li>Le 5e doigt a tendance à frapper plus fort que les autres. Surveille la jauge <b>Égalité</b>&nbsp;: c'est elle qui te le dira.</li>
  <li>Quand les deux mains sauront leur partie séparément, l'unité 25 les superposera.</li></ul>`}
 );
+/* ====================================================================
+   9 quater · Insertion de l'unité « lire la portée »
+   --------------------------------------------------------------------
+   Les méthodes d'enseignement ne font pas nommer chaque note : elles
+   fixent quelques notes repères, et font lire tout le reste comme un
+   écart depuis le repère le plus proche. Cette unité arrive en 2e place
+   parce que la lecture doit commencer tout de suite — le professeur de
+   la vidéo le place dans le premier mois, et dit que l'avoir repoussée
+   lui a coûté cinq ans.
+   ==================================================================== */
+UNITS.forEach(u=>{ if(u.n>=2) u.n++; });
+EX.forEach(e=>{ if(e.u>=2) e.u++; });
+UNITS.splice(1,0,{n:2,c:1,t:'Lire la portée : les repères',d:'5 exercices · à reprendre souvent',html:`
+ <p>On n'apprend pas la portée note par note. <b>Trois repères suffisent</b>, et tout le reste se lit comme un écart depuis le repère le plus proche. C'est la méthode des cours de piano, et elle remplace les moyens mnémotechniques du genre « Mi Sol Si Ré Fa », qui obligent à recompter à chaque note.</p>
+ <h3>Les repères</h3>
+ <ul class="clean">
+ <li>La <b>clé de sol</b> s'enroule autour du <b>Sol4</b> : c'est la 2<sup>e</sup> ligne en partant du bas. D'où son autre nom, clé de <i>sol</i>.</li>
+ <li>La <b>clé de fa</b> entoure de ses deux points le <b>Fa3</b> : 4<sup>e</sup> ligne, soit la 2<sup>e</sup> en partant du haut.</li>
+ <li>Le <b>Do central (Do4)</b> est la ligne supplémentaire entre les deux portées. Au-dessus de la clé de fa, en dessous de la clé de sol, exactement au milieu.</li>
+ </ul>
+ <h3>Lire l'écart, pas le nom</h3>
+ <p>Deux notes sur la portée sont soit sur <b>deux lignes</b>, soit sur <b>deux interlignes</b>, soit <b>une ligne et un interligne</b>. C'est tout ce qu'il faut regarder&nbsp;:</p>
+ <table><thead><tr><th>Ce que tu vois</th><th>L'écart</th><th>Exemples</th></tr></thead><tbody>
+ <tr><td>Deux lignes, ou deux interlignes</td><td>nombre <b>impair</b></td><td>3<sup>e</sup>, 5<sup>e</sup>, 7<sup>e</sup></td></tr>
+ <tr><td>Une ligne et un interligne</td><td>nombre <b>pair</b></td><td>2<sup>de</sup>, 4<sup>te</sup>, 6<sup>te</sup></td></tr>
+ <tr><td>Collées, l'une sur l'autre</td><td><b>seconde</b></td><td>la note juste à côté</td></tr>
+ <tr><td>Même ligne sautée</td><td><b>tierce</b></td><td>une touche blanche sautée</td></tr>
+ </tbody></table>
+ <p class="small muted">Dans les deux derniers exercices, la note précédente reste affichée en gris. Ne la renomme pas&nbsp;: regarde de combien la nouvelle a bougé, et déplace ta main d'autant.</p>
+ <p class="small"><b>Pendant que tu joues, ne regarde pas tes mains.</b> C'est la règle que répètent tous les professeurs de déchiffrage, et c'est la plus difficile à tenir. Si tu te trompes, cherche la bonne note à l'oreille plutôt qu'en baissant les yeux.</p>`});
+EX.push(
+ {id:'2r1',u:2,t:'Les repères en clé de sol',g:"Do4, Sol4, Do5 — rien d'autre pour l'instant.",kind:'read',clef:'G',pool:[60,67,72],count:12,bpm:60,
+  how:`<ul class="clean"><li><b>Sol4</b> : la ligne autour de laquelle s'enroule la clé, 2<sup>e</sup> en partant du bas.</li>
+  <li><b>Do4</b> : la ligne supplémentaire sous la portée. <b>Do5</b> : le 3<sup>e</sup> interligne.</li>
+  <li>Trois notes seulement. L'objectif n'est pas de réfléchir, c'est de reconnaître.</li></ul>`},
+ {id:'2r2',u:2,t:'Les repères en clé de fa',g:"Do3, Fa3, Do4 — main gauche.",kind:'read',clef:'F',pool:[48,53,60],count:12,bpm:60,
+  how:`<ul class="clean"><li><b>Fa3</b> : la ligne entre les deux points de la clé, 2<sup>e</sup> en partant du haut.</li>
+  <li><b>Do3</b> : le 2<sup>e</sup> interligne en partant du bas. <b>Do4</b> : la ligne supplémentaire au-dessus.</li>
+  <li>La clé de fa paraît hostile parce qu'on la travaille deux fois moins. C'est le seul problème qu'elle a.</li></ul>`},
+ {id:'2r3',u:2,t:'Les Do, d’un bout à l’autre',g:"Le même Do à cinq endroits : le repère central.",kind:'read',clef:'mix',pool:[60,72,84],poolF:[36,48,60],count:12,bpm:56,
+  how:`<ul class="clean"><li>Les Do se répondent symétriquement autour du Do central&nbsp;: c'est ce qui permet de se repérer d'un coup d'œil.</li>
+  <li>Les clés alternent. Regarde la clé <b>avant</b> la note.</li>
+  <li>Deux lignes supplémentaires, c'est une octave plus loin. On compte les Do, pas les lignes.</li></ul>`},
+ {id:'2r4',u:2,t:'Lire par intervalles, clé de sol',g:"La note précédente reste en gris. Lis l'écart.",kind:'read',clef:'G',intervalle:true,pool:[60,62,64,65,67,69,71,72,74,76],count:16,bpm:56,
+  how:`<ul class="clean"><li>Ne renomme pas la nouvelle note. Demande-toi&nbsp;: <b>elle a monté ou descendu de combien&nbsp;?</b></li>
+  <li>Ligne → ligne, ou interligne → interligne&nbsp;: tierce, quinte. Ligne → interligne&nbsp;: seconde, quarte.</li>
+  <li>Ta main se déplace de l'écart lu. C'est comme ça qu'on finit par lire vite.</li></ul>`},
+ {id:'2r5',u:2,t:'Lire par intervalles, clé de fa',g:"Même chose, main gauche.",kind:'read',clef:'F',intervalle:true,pool:[45,47,48,50,52,53,55,57,59,60],count:16,bpm:56,
+  how:`<ul class="clean"><li>Même méthode qu'en clé de sol&nbsp;: seul le repère change.</li>
+  <li>Pars du <b>Fa3</b>, 4<sup>e</sup> ligne, et compte l'écart depuis la note grise.</li>
+  <li>Si tu hésites plus de trois secondes, joue n'importe quoi et continue. S'arrêter est pire que se tromper.</li></ul>`}
+);
+
 EX.forEach(e=>{
   if(e.kind==='chords'&&!e.count&&e.items&&e.items.length&&!e.reps)
     e.reps=Math.max(1,Math.ceil(8/e.items.length));
@@ -1852,8 +1924,12 @@ if(!Store.s.maj11){ Store.s.maj11=true; Store.save(); }
 const PASS=0.85;
 const passed=id=>(Store.s.best[id]&&Store.s.best[id].acc||0)>=PASS;
 const unitDone=u=>EX.filter(e=>e.u===u).every(e=>passed(e.id));
-const unitOpen=u=>u===1||unitDone(u-1);
-const curUnit=()=>{ for(const u of UNITS) if(!unitDone(u.n)) return u.n; return UNITS.length; };
+/* L'unité de lecture est une voie parallèle : ouverte dès le premier jour, et
+   jamais un verrou pour la suite du cursus. On lit en même temps qu'on joue,
+   pas après. */
+const LECT=2;
+const unitOpen=u=>u===1||u===LECT||unitDone(u-1===LECT?u-2:u-1);
+const curUnit=()=>{ for(const u of UNITS) if(u.n!==LECT&&!unitDone(u.n)) return u.n; return UNITS.length; };
 const nextEx=()=>EX.find(e=>!passed(e.id)&&unitOpen(e.u))||EX[EX.length-1];
 
 /* ====================================================================
@@ -1883,8 +1959,17 @@ function buildSteps(ex){
   else if(ex.kind==='read'){ let last=-1;
     for(let i=0;i<ex.count;i++){ const cl=ex.clef==='mix'?(i%2?'F':'G'):ex.clef;
       const pool=(cl==='F'&&ex.poolF)?ex.poolF:ex.pool;
-      let n; do{n=pick(pool);}while(pool.length>1&&n===last); last=n;
-      S.push({k:'read',note:n,clef:cl}); } }
+      let n;
+      if(ex.intervalle && last>=0){
+        /* la note suivante reste à portée de regard : on lit l'écart depuis
+           la précédente, au lieu de renommer chaque note depuis le début. */
+        const proches=pool.filter(x=>x!==last && Math.abs(x-last)<=9);
+        n = proches.length?pick(proches):pick(pool.filter(x=>x!==last));
+      } else {
+        do{ n=pick(pool); }while(pool.length>1&&n===last);
+      }
+      S.push({k:'read',note:n,clef:cl,prev:(ex.intervalle&&last>=0&&i>0)?last:null});
+      last=n; } }
   else if(ex.kind==='rhythm'){ for(let i=0;i<ex.count;i++) S.push({k:'rhythm',note:ex.note,beat:i*ex.step}); }
   return S;
 }
@@ -1985,7 +2070,7 @@ const Run={
       s.notes.forEach(x=>Keys.set(x,'target',true));
     } else if(s.k==='read'){
       $('cue').innerHTML='Lis, puis joue<small>note '+(this.i+1)+' sur '+n+'</small>';
-      $('staffBox').innerHTML=staff(s.note,s.clef);
+      $('staffBox').innerHTML=staff(s.note,s.clef,s.prev);
     } else if(s.k==='rhythm'){
       $('cue').innerHTML=nName(s.note)+'<small>'+(this.i+1)+' sur '+n+' — '+
         (ex.step===1?'une note par clic':ex.step===2?'une note tous les 2 clics':ex.step<0.4?'trois notes par clic':'deux notes par clic')+'</small>';
@@ -2442,12 +2527,26 @@ const Seance={
     const B=[]; if(!this.running) B.push({kind:'warm',title:'Mise en place',notes:12,
       sub:'Douze notes lentes, au hasard. Je passe à la suite dès la douzième.',
       say:'On commence par la mise en place. Assieds-toi au milieu du clavier, épaules basses. Joue douze notes lentes, au hasard, en laissant le poids du bras tomber dans la touche.'});
-    liste.forEach((it,k)=>{
+    /* La lecture ne se mérite pas : elle s'intercale dans la séance dès le
+       premier jour, une fois toutes les quatre entrées, au lieu d'attendre
+       son tour en fin de parcours. Repousser la lecture est l'erreur que les
+       professeurs regrettent le plus. */
+    const autres=liste.filter(x=>x.e.kind!=='read');
+    const lect=liste.filter(x=>x.e.kind==='read');
+    if(!lect.length){ const L=EX.filter(e=>e.kind==='read').pop(); if(L) lect.push({e:L,rev:true}); }
+    const melange=[]; let li=0;
+    autres.forEach((it,k)=>{ if(k && k%4===0 && li<lect.length) melange.push(lect[li++]); melange.push(it); });
+    while(li<lect.length) melange.push(lect[li++]);
+
+    melange.forEach((it,k)=>{
       if(k && k%6===0) B.push({kind:'pause',sec:45,title:'Pause',
         sub:'Quarante-cinq secondes, mains sur les cuisses. Je reprends tout seul.',
         say:'Pause. Quarante-cinq secondes, mains sur les cuisses, épaules basses. Je reprends tout seul.'});
-      B.push({kind:'ex', ex:it.e.id, title:(it.rev?'Révision — ':'')+it.e.t, sub:it.e.g,
-        say:(it.rev?'On reprend d’abord ton point faible. ':'')+it.e.t+'. '+it.e.g});
+      const estLect=it.e.kind==='read';
+      B.push({kind:'ex', ex:it.e.id, lect:estLect,
+        title:(estLect?'Lecture — ':it.rev?'Révision — ':'')+it.e.t, sub:it.e.g,
+        say:(it.rev&&!estLect?'On reprend d’abord ton point faible. ':'')+it.e.t+'. '+it.e.g+
+            (estLect?' Ne regarde pas tes mains.':'')});
     });
     this.blocks=B;
     $('jourTitre').textContent='Travailler';
@@ -2782,8 +2881,9 @@ function renderMethode(){
     '</tbody></table>'+
     '<p class="small muted">L’ordre n’est pas indicatif : chaque unité suppose la précédente acquise. '+
       'Sauter le cycle 3 pour aller au répertoire est l’erreur qui plafonne la majorité des autodidactes vers la troisième année.</p>'+
-    '<div class="hr"></div><h3>Les quatre règles</h3><ol class="steps">'+
+    '<div class="hr"></div><h3>Les cinq règles</h3><ol class="steps">'+
     '<li><b>25 minutes par jour battent 3 heures le dimanche.</b> La coordination se construit pendant le sommeil, pas pendant l’effort.</li>'+
+    '<li><b>Lis la portée dès maintenant, un peu à chaque séance.</b> C’est le regret numéro un des pianistes autodidactes : jouer d’oreille ou de mémoire pendant des années, puis buter sur un mur parce qu’on ne sait pas lire la musique de son propre niveau. Un passage de lecture est intercalé automatiquement dans chaque séance. Et on ne lit pas note par note : on repère <b>Sol4</b> en clé de sol, <b>Fa3</b> en clé de fa, le <b>Do central</b> entre les deux, et on lit tout le reste comme un écart depuis le repère le plus proche.</li>'+
     '<li><b>Le tempo juste est celui où tu ne fais aucune faute.</b> Si tu te trompes, tu n’es pas trop lent : tu es trop rapide.</li>'+
     '<li><b>Deux passages propres d’affilée</b> avant de passer à la suite — c’est la règle que l’application t’impose. Un seul bon passage est un accident ; le deuxième est un acquis.</li>'+
     '<li><b>Chaque main seule d’abord.</b> Réunir deux gestes mal assurés ne donne jamais un geste assuré.</li></ol>'+
@@ -3755,7 +3855,7 @@ function renderCascLib(){
    publié diffère de celui compilé dans la page, elle le dit, et se recharge
    d'elle-même — mais seulement si l'élève ne joue pas. Jamais au milieu
    d'un exercice : on ne coupe pas quelqu'un qui travaille. */
-const VER='v13';
+const VER='v14';
 const MAJ={
   dist:null, iv:null, t:null,
   start(){
